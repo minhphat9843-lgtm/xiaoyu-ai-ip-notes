@@ -1,0 +1,853 @@
+<!doctype html>
+<!-- 视觉复现 / design study: https://www.wasilewski.space/ · https://mesh3d.gallery/website/wojciech-wasilewski
+风格卡：暖杏 #f3e1ce 至瓷白 #fcf9f6，黑字与白色标注，浅青柠 #bfed6f 作按钮强调。绿色、琥珀色玻璃球为画面主体。
+全屏亮调。中等字重无衬线、大写双行标题、紧字距；四角排版，中间留空给交互。直角白框配十字标点，圆形按钮。
+照片小幅方裁，球体表面有影棚反光、暗带和厚边。拖动绕转、镜头响应指针；小屏将标签归入两页横向列表。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4e5d4"><title>小宇玩 ai · 第五天｜用 AI 做个人 IP</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;color:#101010;background:#fcf9f6;font-family:"Helvetica Neue",Arial,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased}body{--inset:48px;--accent:#bfed6f}button,a{font:inherit;color:inherit}button{appearance:none;cursor:pointer}a{text-decoration:none}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #253b11;outline-offset:3px}
+.stage{position:relative;height:100vh;height:100svh;min-height:510px;overflow:hidden;isolation:isolate;background:#f7ebdc;background-image:linear-gradient(#f3e1cd,#fcf9f6)}
+#glass{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#glass:active{cursor:grabbing}
+.headline{position:absolute;z-index:3;left:var(--inset);top:var(--inset);pointer-events:none}h1{font-size:clamp(26px,2.5vw,40px);line-height:1.2;letter-spacing:-.046em;font-weight:500;text-transform:uppercase;margin:0}h1 img{width:.74em;height:.62em;vertical-align:.04em}.contact{display:inline-flex;margin-top:24px;align-items:center;gap:14px;padding:2px 16px 2px 2px;background:#fff;font-size:20px;letter-spacing:-.045em;pointer-events:auto}.arrow{border-radius:50%;display:grid;place-items:center;width:48px;height:48px;background:var(--accent);transition:transform .3s}.arrow img{width:16px}.contact:hover .arrow{transform:translateX(3px)}.contact:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}.tag{position:absolute;top:0;left:0;visibility:hidden;width:141px;height:141px;border:2px solid white;will-change:transform;line-height:1.16}.tag span{display:block;width:100%;padding:1px 4px 2px;background:white;font-size:14px;font-weight:500;letter-spacing:-.038em;text-transform:uppercase;text-wrap:balance}.tag::after{content:"";position:absolute;top:50%;left:50%;width:7px;height:7px;background:#fff;border-radius:50%;transform:translate(-50%,-50%)}
+.profile{position:absolute;z-index:2;bottom:88px;left:var(--inset);display:flex;gap:16px;align-items:center;pointer-events:none}.profile img{width:72px;height:72px;object-fit:cover}.profile p{width:400px;max-width:40vw;font-size:16px;letter-spacing:-.035em;line-height:1.55;margin:0}.profile strong{font-weight:650}
+.mode{position:absolute;right:var(--inset);bottom:88px;width:176px;z-index:3}.widget{height:126px;border:2px solid #fff;background:#f7eee38c;display:grid;place-items:center}.widget>*{grid-area:1/1;transition:opacity .35s,translate .35s}.hand{width:97px;height:92px;object-fit:contain}.eyes{position:relative;width:94px;height:49px;background:url('./media/7ea45ae15ae18d07.png') center/contain no-repeat;mask:url('./media/b1207d6fccdec10f.svg') center/100% 100%;opacity:0;translate:0 7px}.eyes i{position:absolute;top:11px;left:8px;background:#151515;width:28px;height:28px;border-radius:50%;transform:translate(var(--eye-x,0px),var(--eye-y,0px))}.eyes i+i{left:58px}.camera-tools{display:none}.mode.pov .camera-tools{display:block;background:#fff;padding:4px 8px 7px}.camera-tools button{width:100%;font-size:13px;padding:5px 7px;color:#102212;background:#eaf5db;border:0}.camera-tools p{font-size:12px;line-height:1.3;margin:5px 0 0}.camera-tools p:empty{display:none}.mode.pov .hand{opacity:0;translate:0 -7px}.mode.pov .eyes{opacity:1;translate:0 0}.switches{margin-top:3px;background:white;display:grid;padding:2px}.switches button{background:transparent;border:0;border-radius:40px;height:40px;font-size:16px;letter-spacing:-.04em}.switches button[aria-pressed=true]{background:#bfed6f}.switches button:hover{box-shadow:inset 0 0 0 1px #ade951}
+footer{position:absolute;z-index:4;inset:auto 0 0;min-height:40px;background:white;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;font-size:14px;letter-spacing:-.045em}.footer-side,footer nav{display:flex;align-items:center}.footer-side{gap:5px}footer nav{gap:20px}.social img{filter:brightness(0);display:block;width:24px;height:24px}.privacy-btn{background:transparent;border:0;padding:0;letter-spacing:inherit;font-size:inherit}.privacy-btn:hover,.email:hover{text-decoration:underline}.mobile-info{display:none}
+.hint{position:absolute;z-index:4;pointer-events:none;font-size:10px;letter-spacing:-.03em;text-transform:uppercase;opacity:0;color:#2c3a4c;transform:translate(-50%,-24px)}.hint::after{display:block;content:"";margin:2px auto 0;width:8px;height:8px;border-radius:50%;background:#394b61}.hint.on{opacity:1}
+dialog{border:0;background:#fff;max-width:min(440px,90vw);padding:32px;line-height:1.5;color:#111}dialog::backdrop{background:#30251950}dialog h2{font-size:24px;margin:0}dialog p{font-size:15px}dialog a{text-decoration:underline}dialog button{border:0;background:var(--accent);padding:8px 18px;border-radius:30px}
+.splash{position:fixed;inset:0;background:#fcf9f6;color:#111;display:grid;place-items:center;font-size:16px;letter-spacing:-.025em;font-weight:600;z-index:8;transition:opacity .45s;pointer-events:none}.splash.done{opacity:0}
+@media(min-width:1441px){body{--inset:64px}.tag{width:176px;height:176px}.tag span{font-size:16px}.profile,.mode{bottom:104px}}
+@media(min-width:641px) and (max-width:1120px){body{--inset:32px}.mode{width:112px;bottom:64px}.widget{height:76px}.widget .hand{width:60px;height:58px}.profile{bottom:64px}.profile p{font-size:14px}}
+@media(max-width:640px){body{--inset:24px}.stage{min-height:660px}h1{font-size:24px;max-width:calc(100vw - 48px)}.contact{margin-top:16px;font-size:16px;gap:9px;padding-right:13px}.arrow{width:37px;height:37px}.labels,.hint,.profile img,footer .email,.stamp,.widget{display:none}.mode.pov{width:150px}.mode.pov .switches{justify-content:center}.mode{top:calc(var(--inset) + 107px);right:var(--inset);bottom:auto;width:auto}.switches{display:flex;gap:1px;margin:0;padding:2px}.switches button{height:28px;padding:0 8px;font-size:12px}.profile{display:block;left:var(--inset);right:var(--inset);bottom:59px}.profile p{max-width:none;width:auto;font-size:14px;line-height:1.4}.mobile-info{display:block;margin-bottom:12px;border:2px solid #fff;pointer-events:auto}.pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.pages::-webkit-scrollbar{display:none}.pages ul{list-style:none;flex:0 0 100%;margin:0;padding:0;scroll-snap-align:start}.pages li{background:#fff;margin-bottom:2px;padding:2px 5px;font-size:clamp(15px,4.5vw,20px);text-transform:uppercase;line-height:1.18;letter-spacing:-.04em}.dots{display:flex;justify-content:center;padding:0}.dots button{appearance:none;width:24px;height:18px;background:transparent;border:0;padding:0;display:grid;place-items:center}.dots button::before{content:"";width:5px;height:5px;border:1px solid black;border-radius:50%}.dots button[aria-current=true]::before{background:black}footer nav{gap:12px}.social img{width:21px;height:21px}}
+@media(max-width:360px){.mode{top:calc(var(--inset) + 130px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+body{font-family:"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif}
+#glass{touch-action:pan-y}
+.headline .issue{font-size:14px;font-weight:650;letter-spacing:.09em;margin:0 0 17px;line-height:1.4}.issue span{padding:0 .5em;color:#8a816e}
+.headline h1{font-size:clamp(52px,min(6.3vw,11vh),102px);line-height:1.07;letter-spacing:-.065em;font-weight:590}.headline em{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:480;font-style:normal;letter-spacing:-.055em}
+.hero-links{display:flex;align-items:center;gap:23px;margin-top:20px;pointer-events:auto}.hero-links .contact{margin:0;font-size:17px;font-weight:590;letter-spacing:.01em;gap:10px}.hero-links .arrow{height:42px;width:42px;font:26px/1 Arial}.map-link{font-size:14px;text-decoration:underline;text-underline-offset:5px}
+.stage footer{justify-content:space-between;min-height:44px;background:#fffdf9}.stage footer>span{font-size:13px;letter-spacing:.055em}.stage footer nav a{font-size:13px;font-weight:600;letter-spacing:.035em}.stage footer nav a:hover{color:#526832;text-decoration:underline;text-underline-offset:4px}.down-link{font-size:21px}
+.tag a{display:flex;align-items:center;gap:5px;padding:4px 5px;background:#fffdf8;font-size:15px;font-weight:590;pointer-events:auto;white-space:nowrap}.tag a:hover,.tag a:focus-visible{background:var(--accent)}.tag a small{font:10px/1.2 monospace;color:#52544b}.tag a b{font-weight:400;margin-left:auto}
+.profile p{max-width:29em;font-size:16px;line-height:1.72;letter-spacing:.015em}
+@media(min-width:641px) and (max-width:940px){.headline h1{font-size:54px}.hero-links{gap:12px}.profile p{max-width:36vw}}
+@media(max-width:640px){body{--inset:20px}.headline .issue{font-size:12px;margin-bottom:8px}.headline h1{font-size:clamp(37px,9.5vw,54px);line-height:1.1}.headline h1 br{display:none}.headline h1 br:after{content:' '}.hero-links{margin-top:12px;gap:14px}.hero-links .contact{font-size:14px}.hero-links .arrow{width:30px;height:30px;font-size:18px}.hero-links .map-link{font-size:12px}.mode{top:var(--inset);right:14px}.switches button{font-size:11px;height:23px}.profile p{font-size:13px;line-height:1.55;max-width:none}.mobile-info .pages li{padding:0}.pages li a{display:flex;align-items:center;gap:10px;padding:5px 8px;font-size:15px}.pages li span{font:11px/1.3 monospace;color:#667050}.pages li b{font-size:13px;font-weight:500;margin-left:auto}.stage footer nav{display:none}.stage footer{min-height:36px}.stage{min-height:585px}.profile{bottom:48px}.stage footer>span{font-size:12px}}
+
+.notebook {
+  --paper: #faf7f0;
+  --ink: #24251e;
+  --muted: #626056;
+  --rule: #cfccbe;
+  --lime: #c5eb8a;
+  --amber: #f1dfbd;
+  --sans: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(60px, 8vw, 124px) clamp(24px, 5vw, 92px) clamp(90px, 12vw, 170px);
+  border-top: 1px solid var(--rule);
+  font: 400 17px/1.9 var(--sans);
+  scroll-margin-top: 0;
+}
+.notebook ::selection { color: #182218; background: var(--lime); }
+.notebook *, #image-viewer, #image-viewer * { box-sizing: border-box; }
+.notebook .reader-grid {
+  display: grid;
+  grid-template-columns: minmax(145px, 205px) minmax(0, 850px);
+  justify-content: space-between;
+  gap: clamp(40px, 8vw, 128px);
+  max-width: 1260px;
+  margin-inline: auto;
+}
+.notebook .reader-nav {
+  align-self: start;
+  position: sticky;
+  top: 32px;
+  max-height: calc(100vh - 64px);
+  overflow: auto;
+  padding-block: 10px;
+  border-top: 2px solid var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.notebook .reader-nav summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 1px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  cursor: pointer;
+  list-style: none;
+}
+.notebook .reader-nav summary::-webkit-details-marker { display: none; }
+.notebook .reader-nav summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: rotate(45deg);
+}
+.notebook .reader-nav details[open] summary::after { transform: rotate(225deg); }
+.notebook .reader-nav ol { list-style: none; padding: 0; margin: 10px 0 18px; }
+.notebook .reader-nav li { border-bottom: 1px solid var(--rule); }
+.notebook .reader-nav li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 5px;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+.notebook .reader-nav li a::before {
+  content:"";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid #aaa99a;
+}
+.notebook .reader-nav li a[aria-current] { color: var(--ink); font-weight: 700; }
+.notebook .reader-nav li a[aria-current]::before { background: var(--lime); border-color: #536e36; }
+.notebook .reader-nav > a {
+  display: inline-block;
+  padding: 9px 1px;
+  color: var(--muted);
+  font-size: 13px;
+  text-underline-offset: 4px;
+}
+.notebook .reader-body, .notebook .note-chapter { min-width: 0; }
+.notebook .note-chapter { scroll-margin-top: 32px; }
+.notebook .note-chapter + .note-chapter {
+  border-top: 1px solid var(--ink);
+  margin-top: clamp(68px, 9vw, 130px);
+  padding-top: clamp(34px, 5vw, 76px);
+}
+.notebook .note-head { margin-bottom: clamp(22px, 3vw, 38px); }
+.notebook .chapter-meta {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 14px;
+  color: #55574a;
+  font: 620 12px/1.5 var(--sans);
+  letter-spacing: .1em;
+}
+.notebook .chapter-meta::before { content: ""; width: 28px; height: 3px; background: #83a957; }
+.notebook .note-chapter:nth-of-type(even) .chapter-meta::before { background: #bb8541; }
+.notebook .note-head h2 {
+  margin: 0;
+  max-width: 18em;
+  font: 650 clamp(38px, 4.7vw, 69px)/1.23 var(--serif);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.notebook .note-chapter h3 {
+  margin: clamp(32px, 4vw, 52px) 0 12px;
+  font: 670 clamp(22px, 2.1vw, 31px)/1.45 var(--sans);
+  letter-spacing: -.035em;
+  text-wrap: pretty;
+}
+.notebook .note-chapter p:not(.chapter-meta) { margin: 0 0 1em; max-width: 43em; overflow-wrap: anywhere; }
+.notebook .note-head + p:not(.chapter-meta) {
+  color: #3f4135;
+  max-width: 34em;
+  margin: 0 0 1.6em;
+  font: 500 clamp(21px, 2vw, 28px)/1.7 var(--serif);
+}
+.notebook .note-chapter :is(ol, ul):not(.asset-links) { padding-left: 1.45em; max-width: 44em; }
+.notebook .note-chapter li { margin-block: .38em; }
+.notebook .note-chapter li::marker { color: #53683c; font-weight: 700; }
+.notebook .note-chapter strong { color: var(--ink); font-weight: 680; }
+.notebook .note-chapter a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; overflow-wrap: anywhere; }
+.notebook .note-chapter blockquote {
+  margin: 30px 0;
+  padding: 18px 24px;
+  background: #eaf0dc;
+  border-inline-start: 3px solid #697e46;
+  font: 500 1.15em/1.8 var(--serif);
+}
+.notebook .note-figure { margin: clamp(24px, 3.6vw, 48px) 0; }
+.notebook .note-figure [data-zoom] {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(10px, 1.7vw, 22px);
+  border: 1px solid #d7d1c3;
+  border-radius: 0;
+  background: #eee9de;
+  cursor: zoom-in;
+}
+.notebook .note-figure [data-zoom]::after {
+  content: "⤢";
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  color: #292b23;
+  background: #fcfbf5;
+  border: 1px solid #bcb8a8;
+  border-radius: 50%;
+  font: 500 18px/1 Arial, sans-serif;
+}
+.notebook .note-figure img { display: block; max-width: 100%; max-height: 550px; width: auto; height: auto; object-fit: contain; }
+.notebook .note-figure figcaption {
+  color: var(--muted);
+  font: 400 13px/1.7 var(--sans);
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.notebook .note-table { width: 100%; margin: 26px 0; overflow-x: auto; overscroll-behavior-x: contain; }
+.notebook .note-table table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #35362e;
+  font: 400 15px/1.7 var(--sans);
+  text-align: left;
+}
+.notebook .note-table :is(th, td) { vertical-align: top; padding: 13px 15px; border-bottom: 1px solid var(--rule); }
+.notebook .note-table th { color: #303626; background: #e7ebd9; font-weight: 650; }
+.notebook .note-table th:first-child, .notebook .note-table td:first-child { min-width: 5.4em; }
+.notebook .note-table tr:nth-child(even) td { background: #f3f0e7; }
+.notebook .prompt-block {
+  display: flow-root;
+  position: relative;
+  margin: 26px 0;
+  padding: clamp(18px, 3vw, 32px);
+  background: #263028;
+  color: #f1f0df;
+  border-radius: 3px;
+}
+.notebook .prompt-block [data-copy] {
+  display: block;
+  margin: 0 0 16px auto;
+  min-height: 38px;
+  padding: 5px 14px;
+  color: #20291b;
+  background: var(--lime);
+  border: 1px solid transparent;
+  border-radius: 30px;
+  font: 600 13px/1.4 var(--sans);
+}
+.notebook .prompt-block pre {
+  max-height: 29em;
+  overflow: auto;
+  margin: 0;
+  padding: 0 2px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+  font: 400 15px/1.9 ui-monospace, "PingFang SC", monospace;
+}
+.notebook ul.asset-links { list-style: none; padding: 0; margin: 24px 0; border-top: 1px solid var(--rule); }
+.notebook .asset-links li { margin: 0; border-bottom: 1px solid var(--rule); }
+.notebook .asset-links a {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+  padding: 12px 3px;
+  text-decoration: none;
+}
+.notebook .asset-links a > [aria-hidden="true"] { align-self: center; color: #556644; font-size: 1.1em; }
+.notebook .field-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 30px 0; background: #f1ebdc; }
+.notebook .field-notes section { padding: clamp(16px, 2vw, 27px); border-top: 3px solid #adc785; }
+.notebook .field-notes section:nth-child(2) { background: #f4e8ce; border-color: #cfb16a; }
+.notebook .field-notes section:nth-child(3) { border-color: #a8ad96; }
+.notebook .field-notes h3 { margin: 0 0 9px; font-size: clamp(18px, 1.6vw, 23px); }
+.notebook .field-notes section p:last-child, .notebook .voice-step p:last-child { margin-bottom: 0; }
+.notebook .field-notes p { font-size: 15px; line-height: 1.8; }
+.notebook .voice-steps { margin: 36px 0; }
+.notebook .voice-step {
+  padding: 22px 0 24px clamp(18px, 2.5vw, 35px);
+  border-inline-start: 1px solid #989e8b;
+  position: relative;
+}
+.notebook .voice-step::before {
+  content: "";
+  position: absolute;
+  top: 32px;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #7c846b;
+  background: var(--lime);
+  border-radius: 50%;
+}
+.notebook .voice-step:nth-of-type(even)::before { background: var(--amber); }
+.notebook .voice-step h3 { margin: 0 0 10px; }
+.notebook .voice-step .note-figure { margin: 16px 0 0; }
+.notebook :is(a, button, summary):focus-visible, #image-viewer :is(button, .zoom-canvas):focus-visible {
+  outline: 3px solid #718846;
+  outline-offset: 2px;
+}
+@media (hover:hover) {
+  .notebook .reader-nav li a:hover, .notebook .asset-links a:hover { color: var(--ink); background: #e9eddc; }
+  .notebook .note-figure [data-zoom]:hover { border-color: #8b977b; }
+  .notebook .prompt-block [data-copy]:hover { background: #def5b5; }
+}
+#image-viewer { width: min(1260px, calc(100vw - 48px)); height: min(940px, calc(100vh - 48px)); height: min(940px, calc(100dvh - 48px)); max-width: 100%; max-height: 100%; padding: 12px; margin: auto; border: 1px solid #9c9d8f; color: #f4f3e8; background: #222720; font-family: "Helvetica Neue","PingFang SC",sans-serif; }
+#image-viewer[open] { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; }
+#image-viewer::backdrop { background: rgb(22 25 17 / .80); }
+#image-viewer .zoom-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+#image-viewer button { padding: 6px 15px; min-height: 40px; border: 1px solid #717768; border-radius: 40px; color: #f5f4e8; background: transparent; font: 500 14px/1.5 "PingFang SC",sans-serif; }
+#image-viewer button.close-zoom { color: #222a1d; background: #c5eb8a; border-color: #c5eb8a; }
+#image-viewer .zoom-canvas { min-height: 0; min-width: 0; display: flex; padding: 0; overflow: auto; background: #171b16; overscroll-behavior: contain; }
+#image-viewer .zoom-canvas img { width: 100%; height: 100%; margin: auto; object-fit: contain; cursor: zoom-in; display: block; }
+#image-viewer.full-size .zoom-canvas img { width: auto; height: auto; max-width: none; max-height: none; flex: none; cursor: zoom-out; }
+#image-viewer p { margin: 0; max-height: 15vh; overflow: auto; font-size: 13px; line-height: 1.6; }
+#image-viewer p:empty { display: none; }
+@media (max-width: 850px) {
+  .notebook { padding-inline: clamp(20px, 5vw, 40px); padding-top: 28px; }
+  .notebook .reader-grid { display: block; }
+  .notebook .reader-nav { position: relative; top: auto; max-height: none; overflow: visible; padding: 5px 0; margin-bottom: 38px; border-bottom: 1px solid var(--rule); }
+  .notebook .reader-nav summary { width: calc(100% - 119px); min-height: 42px; }
+  .notebook .reader-nav > a { position: absolute; top: 6px; right: 0; }
+  .notebook .reader-nav ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+  .notebook .note-chapter { scroll-margin-top: 16px; }
+}
+@media (max-width: 600px) {
+  .notebook { font-size: 16px; line-height: 1.85; }
+  .notebook .note-head h2 { font-size: clamp(34px, 9.8vw, 54px); line-height: 1.25; }
+  .notebook .chapter-meta { font-size: 11px; }
+  .notebook .field-notes { grid-template-columns: 1fr; }
+  .notebook .field-notes section { padding: 16px 18px; border-top: 0; border-inline-start: 3px solid #adc785; }
+  .notebook .note-figure img { max-height: 400px; }
+  .notebook .note-table th, .notebook .note-table td { padding: 10px 8px; min-width: 7.25em; }
+  .notebook .note-table th:first-child, .notebook .note-table td:first-child { min-width: 5.4em; }
+  .notebook .prompt-block pre { font-size: 14px; }
+  #image-viewer { width: 100%; height: 100%; max-width: 100vw; max-height: 100dvh; border: 0; padding: max(9px,env(safe-area-inset-top)) 8px max(10px,env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notebook *, #image-viewer * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+
+.notebook .account-practice{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.72fr);align-items:center;gap:clamp(22px,4vw,54px);margin:40px 0;padding:clamp(18px,3vw,36px);border-block:1px solid var(--rule);background:#f1efdf;scroll-margin-top:24px}
+.notebook .account-practice .note-figure,.notebook .account-practice h3{margin:0}
+.notebook .account-practice .chapter-meta{font-size:13px;letter-spacing:.08em;margin:0 0 12px}
+.notebook .account-practice h3{font:600 clamp(26px,3.4vw,44px)/1.2 var(--sans);letter-spacing:-.04em}
+.notebook .account-practice blockquote{margin:20px 0 0;padding:0 0 0 12px;border-left:3px solid #96af63;font:500 1.1em/1.65 var(--serif)}
+.notebook .account-practice [data-zoom]{padding:0;border:0;background:transparent;width:fit-content;max-width:100%;margin:auto}
+.notebook .account-practice .note-figure img{width:auto;max-width:100%;height:auto;max-height:480px;object-fit:contain}
+.notebook .account-practice figcaption{text-align:center}
+@media(max-width:620px){.notebook .account-practice{grid-template-columns:1fr}.notebook .account-practice .note-figure img{max-height:430px}}
+</style></head><body><main><section class="stage" id="stage" aria-label="玻璃球章节导航"><canvas id="glass" tabindex="0" aria-label="拖动玻璃球或按左右方向键旋转，点击章节名阅读。"></canvas><nav class="labels" aria-label="玻璃球章节"><div class="tag"><a href="#intro"><small>01</small>课程总览<b aria-hidden="true">↗</b></a></div><div class="tag"><a href="#position"><small>02</small>账号定位<b aria-hidden="true">↗</b></a></div><div class="tag"><a href="#content"><small>03</small>内容运营<b aria-hidden="true">↗</b></a></div><div class="tag"><a href="#voice"><small>04</small>声音克隆<b aria-hidden="true">↗</b></a></div><div class="tag"><a href="#connect"><small>05</small>MCP 接入<b aria-hidden="true">↗</b></a></div><div class="tag"><a href="#map"><small>06</small>课堂导图<b aria-hidden="true">↗</b></a></div></nav><header class="headline"><p class="issue">小宇玩 ai<span>／</span>第五天课堂笔记</p><h1>用 <em>AI</em> 做<br>个人 <em>IP</em></h1><div class="hero-links"><a class="contact" href="#intro"><span class="arrow" aria-hidden="true">↘</span>开始读笔记</a><a class="map-link" href="#map">看思维导图 ↗</a></div></header>
+<aside class="profile"><div class="mobile-info" data-mobile-cards><div class="pages"><ul><li><a href="#intro"><span>01</span>课程总览<b aria-hidden="true">↗</b></a></li><li><a href="#position"><span>02</span>账号定位<b aria-hidden="true">↗</b></a></li><li><a href="#content"><span>03</span>内容运营<b aria-hidden="true">↗</b></a></li></ul><ul><li><a href="#voice"><span>04</span>声音克隆<b aria-hidden="true">↗</b></a></li><li><a href="#connect"><span>05</span>MCP 接入<b aria-hidden="true">↗</b></a></li><li><a href="#map"><span>06</span>课堂导图<b aria-hidden="true">↗</b></a></li></ul></div><div class="dots"><button aria-label="前三章" aria-current="true"></button><button aria-label="后三章" aria-current="false"></button></div></div><p>先看 AI 能做出什么，再用大白话学会其中一步。这里记录我的作品、工具实测和下一次想试的点子。</p></aside>
+<div class="mode"><div class="widget" aria-hidden="true"><img class="hand" alt="" src="./media/e295de3366e65817.png"><div class="eyes"><i></i><i></i></div></div><div class="switches" role="group" aria-label="视角模式"><button data-mode="manual" aria-pressed="true">手动</button><button data-mode="pov" aria-pressed="false">POV 视角</button></div><div class="camera-tools"><button id="enable-camera">启用摄像头</button><p id="cam-status" role="status"></p></div></div><span class="hint" aria-hidden="true">拖动</span>
+<footer><span>小宇玩 ai · 创作手记</span><nav aria-label="快速跳章"><a href="#intro">课程总览</a><a href="#position">账号定位</a><a href="#content">内容运营</a><a href="#voice">声音克隆</a><a href="#connect">MCP 接入</a><a href="#map">课堂导图</a></nav><a href="#intro" class="down-link" aria-label="向下阅读正文">↓</a></footer></section><section class="notebook" id="notes" aria-label="课堂笔记正文"><div class="reader-grid"><nav class="reader-nav" aria-label="笔记目录"><details open><summary>本页目录</summary><ol><li><a href="#intro">课程总览</a></li><li><a href="#position">账号定位</a></li><li><a href="#content">内容运营</a></li><li><a href="#voice">声音克隆</a></li><li><a href="#connect">MCP 接入</a></li><li><a href="#map">课堂导图</a></li></ol></details><a href="#stage">回到玻璃球 ↑</a></nav><div class="reader-body"><article class="note-chapter" id="intro"><header class="note-head"><p class="chapter-meta">小宇玩 ai   /   创作起点</p><h2>做出一件 AI 作品，接下来发什么？</h2></header><figure class="note-figure"><button type="button" data-zoom aria-label="放大AI 个人 IP 课程总览"><img loading="lazy" src="./media/3033a3f86f000468.png" alt="AI 个人 IP 课程总览"></button><figcaption>AI 个人 IP 课程总览</figcaption></figure><p>拿这份玻璃球笔记网页举例。作品帖可以直接录屏：拖一下玻璃球，点开标签，一章笔记就展开了。想学的人如果问“我的 Word 笔记也能这样做吗？”，下一条就只讲怎样把一章文字和一张图交给 AI，做成第一个可打开的 HTML 页面。</p><div class="field-notes"><section><h3>先给观众看成品</h3><p>AI 访谈先放一句精彩对话；实用 Bot 先演示一次输入和输出；网站先让人看到点击之后会发生什么。</p></section><section><h3>留下实测依据</h3><p>留一份实际用过的输入和对应结果。讲工具好不好用时，把两次试出来的差别摆给观众看。</p></section><section><h3>把一个问题讲明白</h3><p>把观众的一个问题交给 AI 整理成教程提纲。自己照着做一遍，再用平常说话的方式讲出来。</p></section></div><h3>为什么从观众的需要出发</h3><p>看作品的人可能只是好奇“AI 居然能做访谈”；想动手的人则会问“怎么让两个角色轮流开口？”前一种需求用成片回应，后一种需求另做短教程。这样既能看得过瘾，也方便想学的人找到具体做法。</p><p>下面先确定账号拍给谁，再安排作品帖和工具教程，最后用自己的音色给一段 AI 工具演示配旁白。</p></article><article class="note-chapter" id="position"><header class="note-head"><p class="chapter-meta">定位练习   /   账号主页</p><h2>用五次追问，写出四句话定位</h2></header><p>先挑一件能打开或播放的作品。拿我的互动笔记网页来说，可以先讲“我想让笔记像作品一样能点、能翻”，再给人看点击玻璃球之后的画面。让 AI 围绕这件实物追问，比让它凭空给我起一个人设更有用。</p><h3>账号定位采访提示词 · 小宇玩 ai 版</h3><div class="prompt-block"><button type="button" data-copy>复制提示词</button><pre>你是“小宇玩 ai”的账号定位采访官。我想用大白话讲自己的想法，用 AI 持续做作品，先发成品，再单独讲值得学的一步。
+
+请一次只问一个问题，一共问五个。回答太空时，追问一次，请我拿实际作品举例。
+1. 我最近做过哪一件 AI 作品？打开它，观众最先能看到或用到什么？
+2. 我当时是怎么用自己的话向 AI 描述想法的？请我回忆一句实际说过的话。
+3. 哪次结果和预期不一样？我改了什么，前后有什么看得见的差别？
+4. 我最想让谁看到这件作品？对方看完会想试什么，可能卡在哪一步？
+5. 如果另外做一期工具教程，我最有把握讲明白哪一步？能用什么材料演示？
+
+问完后，用我的回答写出四句话：我是谁、做给谁看、观众能得到什么、哪件作品可以证明。给我各一个作品帖和教程帖选题，再给两版不超过 40 字的主页简介。
+保留我说话的口气。没有提到的经历、作品和效果不要编；需要例子时继续问我。</pre></div><h3>从回答到主页</h3><div class="note-table"><table><thead><tr><th scope="col">要写的东西</th><th scope="col">怎样判断写得具体</th></tr></thead><tbody><tr><td>我是谁、凭什么是我</td><td>把“我会用 AI”落到一件能看的作品上。例如把自己的笔记做成互动网站，让观众直接点开体验。</td></tr><tr><td>拍给谁、他得到什么</td><td>拍给想用 AI 创作、却不知道第一步怎么下手的人。作品给他们一个想试的点子；教程让他们能独立完成一个动作。</td></tr><tr><td>昵称、头像、背景和简介</td><td>昵称“小宇玩 ai”点明主题。头像和背景让人再次刷到时能认出账号；简介用“工具实测、实用技巧”告诉观众关注后还能看到什么。</td></tr></tbody></table></div><section class="account-practice" id="account-practice" aria-labelledby="practice-title">
+<div class="practice-text"><p class="chapter-meta">我的账号定位 · 主页装修中</p><h3 id="practice-title">小宇玩 ai</h3>
+<p><strong>一个用大白话把 AI 工具用起来、持续做出作品的账号。</strong></p>
+<p>先展示成品，让想学 AI 创作的人看到“原来还能这样做”；再用单独的内容教他们使用工具。</p>
+<p>作品可以是 AI 访谈、实用 Bot、网站或其他新尝试，不必固定题材，也不必公开每件作品的完整制作流程。</p>
+<blockquote>我的做法是“用大白话去对 AI 提供我的思路”，希望别人记住的是我“把 AI 工具用起来的能力”。</blockquote></div>
+<figure class="note-figure"><button type="button" data-zoom aria-label="放大「小宇玩 ai」账号主页截图"><img loading="lazy" alt="装修中的抖音主页「小宇玩 ai」，展示头像、背景图和账号简介" src="./media/8d8bda643043ab74.jpg"></button><figcaption>我的抖音主页 · 装修过程截图</figcaption></figure></section><h3 id="ai-account-value">观众为什么愿意关注「小宇玩 ai」？</h3><p>我想让刚开始学 AI 的人看到一个成品，就能想到自己也想做什么。比如我先发一段 AI 访谈；如果有人问“两位嘉宾的声音是怎么做出来的？”，我就单独做一期，用同一句台词演示怎么选音色、听出区别。</p><p>以后要做什么产品，也从这些问题里找。如果大家试过教程，还是卡在给角色配音这一步，我可以把示例台词和试听对照整理成练习包，让他们做出自己的第一段 AI 对话。</p></article><article class="note-chapter" id="content"><header class="note-head"><p class="chapter-meta">内容运营   /   对标、选题、复盘</p><h2>找三个 AI 作品，拆出下一期选题</h2></header><figure class="note-figure"><button type="button" data-zoom aria-label="放大从找对标到复盘的内容运营流程"><img loading="lazy" src="./media/141bf55fbd2d3bb8.png" alt="从找对标到复盘的内容运营流程"></button><figcaption>从找对标到复盘的内容运营流程</figcaption></figure><h3>对标怎样找，才有参考价值</h3><p>分别搜“AI 虚构访谈”“实用 Bot 演示”“AI 互动网页”，每类选一条你愿意看完的作品。记下观众第几秒看到了结果、哪一步引起好奇、评论里在问什么。比如对标视频一上来就演示 Bot 整理选题，你可以借它展示输入和输出的方法，换成自己的选题和实测结果。</p><h3>同一个账号，三种内容分工</h3><div class="note-table"><table><thead><tr><th scope="col">内容类型</th><th scope="col">课堂示例配比</th><th scope="col">小宇玩 ai 可以怎么发</th></tr></thead><tbody><tr><td>吸引新观众</td><td>50%</td><td>先放鲁豫与蒙娜丽莎的 AI 虚构访谈片段。用一问一答让观众看到成片，片头标明是 AI 创作。</td></tr><tr><td>建立信任</td><td>30%</td><td>另做一期 Bot 实测：输入同一段杂乱的灵感笔记，展示改指令前后生成的选题清单，指出哪一版更容易直接开拍。</td></tr><tr><td>促成行动</td><td>20%</td><td>展示互动笔记时，附上可打开的网页，让大家自己点一章。想动手的观众可以挑自己的一段笔记，照着下一期教程做一页。</td></tr></tbody></table></div><h3>把数据读回作品</h3><p>复盘作品帖时，先看观众有没有在成品出现前划走；如果是，就试着把演示提前。复盘教程时，把“没找到音色入口”“不知道怎样导出网页”这样的具体问题记下来。一个问题反复出现，就值得补一段录屏。</p><p>栏目可以固定，作品题材可以变。“小宇做了什么”放访谈、Bot、网站等成品；“这个工具怎么用”每期回答一个操作问题。上表的配比用来排第一轮练习，后续再看观众愿意看哪些作品、跟做哪些教程。</p><ul class="asset-links"><li><a href="https://ccnimt9n7zwx.feishu.cn/wiki/WFyxwkFobi2lsdkhdIKcqJNcnLf?from=from_copylink" rel="noopener noreferrer" target="_blank">课堂原始思维导图 · 账号运营与 AI-IP 系统 <span aria-hidden="true">↗</span></a></li></ul></article><article class="note-chapter" id="voice"><header class="note-head"><p class="chapter-meta">声音实操   /   Fish Audio</p><h2>把自己的声音做成可调用的音色</h2></header><p>给 AI 工具录屏配一段自己的旁白。先在 Fish Audio 用自己的录音建音色，再用“点开这个玻璃球，就能看到我的 AI 创作笔记”试听。网页里听对了，再把同一句话交给 AI 工具生成，前后才有可比性。</p><ul class="asset-links"><li><a href="https://fish.audio/zh-CN/app/" rel="noopener noreferrer" target="_blank">课堂工具入口 · Fish Audio <span aria-hidden="true">↗</span></a></li></ul><div class="voice-steps"><section class="voice-step"><h3>01  创建克隆音</h3><p>从创建声音进入克隆流程，使用自己的录音，按界面选好可见范围。</p><figure class="note-figure"><button type="button" data-zoom aria-label="放大创建克隆音 · 课堂截图"><img loading="lazy" src="./media/5f570c96b2820e59.jpg" alt="创建克隆音 · 课堂截图"></button></figure></section><section class="voice-step"><h3>02  在声音库中找回</h3><p>在自己的音色库按名称找回刚建好的声音。用同一句演示词试听，留意“AI”是否念得自然、停顿是否适合录屏节奏。</p><ul class="asset-links"><li><a id="my-voice-library" href="https://fish.audio/zh-CN/app/my-voices/" target="_blank" rel="noopener noreferrer">打开我的 Fish Audio 音色库 <span aria-hidden="true">↗</span></a></li></ul><figure class="note-figure"><button type="button" data-zoom aria-label="放大在声音库中找回 · 课堂截图"><img loading="lazy" src="./media/eecd5e94d55bca4c.jpg" alt="在声音库中找回 · 课堂截图"></button></figure></section><section class="voice-step"><h3>03  查看 API 余额</h3><p>课堂展示了开发者端的充值入口。使用 API 时，在对应账户查看可用额度。</p><figure class="note-figure"><button type="button" data-zoom aria-label="放大查看 API 余额 · 课堂截图"><img loading="lazy" src="./media/e0c52facbb5f730a.jpg" alt="查看 API 余额 · 课堂截图"></button></figure></section><section class="voice-step"><h3>04  建立 API 密钥</h3><p>在开发者页面创建供程序使用的密钥。音色决定声音，密钥决定访问身份。</p><figure class="note-figure"><button type="button" data-zoom aria-label="放大建立 API 密钥 · 课堂截图"><img loading="lazy" src="./media/37f3bd65d063814a.png" alt="建立 API 密钥 · 课堂截图"></button></figure></section></div></article><article class="note-chapter" id="connect"><header class="note-head"><p class="chapter-meta">声音实操   /   连接与验证</p><h2>把选好的音色接到 AI 工具</h2></header><div class="voice-steps"><section class="voice-step"><h3>05  找到 MCP 接入说明</h3><p>在 Fish Audio 开发者文档中找到 MCP 接入方式，把对应说明链接交给使用的 AI 工具。</p><figure class="note-figure"><button type="button" data-zoom aria-label="放大原图 · 开发者文档入口"><img loading="lazy" src="./media/acfb32f8b59d2c87.jpg" alt="原图 · 开发者文档入口"></button><figcaption>原图 · 开发者文档入口</figcaption></figure><figure class="note-figure"><button type="button" data-zoom aria-label="放大MCP 接入文档 · 课堂截图"><img loading="lazy" src="./media/7fa5f825b612da4c.jpg" alt="MCP 接入文档 · 课堂截图"></button><figcaption>MCP 接入文档 · 课堂截图</figcaption></figure></section><section class="voice-step"><h3>06  按文档配置并验证</h3><p>把开发者文档和下面这段任务说明交给 AI 工具。用网页端试听过的同一句旁白做验证，再决定是否把它放进作品。</p><div class="prompt-block"><button type="button" data-copy>复制提示词</button><pre>我在为“小宇玩 ai”的互动笔记录屏配旁白。请参照我提供的 Fish Audio MCP 文档连接工具，使用我在声音库选定的音色。请先确认音色名称，再生成一句试听：“点开这个玻璃球，就能看到我的 AI 创作笔记。”生成后把试听结果交给我核对。</pre></div><figure class="note-figure"><button type="button" data-zoom aria-label="放大配置请求与验证示意"><img loading="lazy" src="./media/df5b54d11f67f721.png" alt="配置请求与验证示意"></button><figcaption>配置请求与验证示意</figcaption></figure></section></div><h3>课堂资料入口</h3><ul class="asset-links"><li><a href="https://sakuraoxo.feishu.cn/wiki/UyKVwMYL5ieecRkbGHEcCWSIngc?from=from_copylink" rel="noopener noreferrer" target="_blank">IP 定位 <span aria-hidden="true">↗</span></a></li><li><a href="https://sakuraoxo.feishu.cn/wiki/Pg5YwdRMfi2w4fkICsccwTVanRf?from=from_copylink" rel="noopener noreferrer" target="_blank">IP 操盘手了解 IP 访谈稿 · 用户信息收集基础版 <span aria-hidden="true">↗</span></a></li><li><a href="https://sakuraoxo.feishu.cn/wiki/AIbcwhFAViYkFqklsH7caVexnld" rel="noopener noreferrer" target="_blank">抖音知识作者成长手册（对外版） <span aria-hidden="true">↗</span></a></li></ul></article><article class="note-chapter" id="map"><header class="note-head"><p class="chapter-meta">附录   /   课堂原图</p><h2>第五天 AI-IP 课思维导图</h2></header><p>用这张课堂原图复盘“小宇玩 ai”：从“账号定位”找到想学 AI 创作的人，从“栏目”分出作品展示和单点教程，从“复盘”挑下一条最值得回答的工具问题。点击图片可以查看完整分支。</p><figure class="note-figure"><button type="button" data-zoom aria-label="放大第五天 AI-IP 课完整思维导图"><img loading="lazy" src="./media/76ef98fd4193b7dc.png" alt="第五天 AI-IP 课完整思维导图"></button></figure><ul class="asset-links"><li><a href="https://ccnimt9n7zwx.feishu.cn/wiki/WFyxwkFobi2lsdkhdIKcqJNcnLf?from=from_copylink" rel="noopener noreferrer" target="_blank">打开飞书思维导图 · 可放大、切换大纲视图 <span aria-hidden="true">↗</span></a></li></ul></article></div></div></section></main>
+<dialog id="image-viewer" aria-label="课堂原图"><button class="close-zoom" type="button">关闭</button><img alt=""><p></p></dialog>
+<div class="splash" aria-hidden="true">小宇玩 ai · 第五天</div>
+<script>
+(() => {
+  'use strict';
+  const bodies = [
+    [-.15,-.991,.1,.524,1],[-.145,.504,.1,.970,1],
+    [1.45,-1.844,.2,.673,2],[1.468,-.412,.145,.759,2],
+    [-1.634,.422,-.002,.525,0],[-1.6,1.474,0,.526,0],
+    [-.7,-.970,1.1,.389,0],[-.702,-.202,1.104,.378,0],
+    [1.137,-.401,1.139,.289,2],[.928,-.394,1.766,.372,2],
+    [.5,-1.399,-.6,.293,1],[.5,-.676,-.6,.430,1],
+    [2.45,-2.023,.5,.368,2],[2.45,-1.42,.5,.234,2]
+  ];
+  const anchors = [[-.71,.268,-1.175],[1.386,-.739,1.461],[3.352,-1.433,.564],[1.386,.141,-.578],[-.714,-.415,2.004],[2.744,-1.061,2.576]].map(target => {
+    let index = 0, minDistance = Infinity;
+    bodies.forEach((p,i) => {
+      const d = Math.hypot(...target.map((v,j) => v-p[j]));
+      if(d<minDistance){ minDistance=d; index=i; }
+    });
+    return {index,dir:target.map((v,i)=>(v-bodies[index][i])/minDistance)};
+  });
+
+  // The analytic surface models the transmitted studio window, its dark frame,
+  // the grazing-angle reflection and tiny air inclusions inside the glass.
+  const vertex = `
+    attribute vec2 corner;
+    uniform vec2 viewport;
+    uniform vec4 ball;
+    varying vec2 uv;
+    void main() {
+      uv = corner * 1.04;
+      vec2 pixel = ball.xy + uv * ball.zw;
+      gl_Position = vec4((pixel / viewport * 2.0 - 1.0) * vec2(1.0,-1.0),0.,1.);
+    }`;
+  const fragment = `
+    precision mediump float;
+    varying vec2 uv;
+    uniform float clock, seed, softness, smallness, angle, hue, pixelRadius;
+    float soft(float a,float b,float x){return smoothstep(a,b,x);}
+    void main(){
+      vec2 p=uv;
+      float phi=atan(p.y,p.x);
+      float warp=1.0+.005*sin(3.0*phi+seed+clock*.24)+.004*sin(2.0*phi+seed-clock*.17);
+      p /= warp;
+      float r=length(p), aa=max(.005,1.4/pixelRadius)+softness*.019;
+      if(r>=1.+aa) discard;
+      float z=sqrt(max(0.,1.-r*r));
+      float shift=.21*sin(angle*.8+seed*.12);
+      vec2 q=p;
+      q.x+=shift+.075*p.y*p.y;
+      float topArc=-.46+.14*q.x*q.x+.028*sin(angle+seed*.16)*q.x;
+      float cap=(1.-soft(topArc-.015,topArc+.018,q.y))*exp(-max(0.,topArc-q.y)*2.5);
+      float top=-.21+.047*q.x*q.x-.028*q.x, bottom=.64-.105*q.x*q.x+.022*q.x;
+      float pane=soft(top-.007,top+.007,q.y)*(1.-soft(bottom-.012,bottom+.012,q.y))*
+        (1.-soft(.39-.11*q.y*q.y,.405-.11*q.y*q.y,q.x))*soft(-1.12,-.96,q.x);
+      float foot=soft(.75,.90,q.y)*(1.-soft(.94,1.02,r));
+      vec3 dark, light, rim;
+      if(hue<.5){dark=vec3(.167,.552,.238);light=vec3(.115,.769,.307);rim=vec3(.74,.78,.71);}
+      else if(hue<1.5){dark=vec3(.397,.605,.181);light=vec3(.525,.853,.118);rim=vec3(.77,.80,.72);}
+      else{dark=vec3(.752,.511,.171);light=vec3(.953,.791,.145);rim=vec3(.82,.75,.73);}
+      float tint=smallness*smallness*(hue<.5?.13:hue<1.5?.39:.39);
+      dark=mix(dark,vec3(.83,.77,.43),tint);
+      light=mix(light,hue<1.5?vec3(.88,.98,.44):vec3(.99,.94,.52),tint*1.5);
+      float studio=clamp(.14-.27*q.x+.13*z+.04*cos(2.8*q.y)-.08*q.y,0.,1.);
+      vec3 c=mix(dark*.92,light,studio);
+      c=mix(c,light,clamp(.92*cap+.93*pane+.41*foot,0.,1.));
+      float seam=abs(q.x+.71-.125*q.y*q.y);
+      c*=1.-.115*(1.-soft(.004,.016,seam))*pane;
+      float fres=pow(r,7.2)*(.55+.28*p.x-.16*p.y);
+      c=mix(c,rim,clamp(fres,0.,.75));
+      float outer=soft(.938,.995,r);
+      float glint=.51+.43*cos(phi-.24);
+      c=mix(c,mix(vec3(.45,.48,.43),vec3(.99,.972,.934),glint),outer*.79);
+      for(int j=0;j<3;j++){
+        float k=seed+float(j)*4.73;
+        vec2 a=vec2(sin(k*3.4+angle)*.58,cos(k*8.32)*.53);
+        float size=(.008+.015*abs(sin(k*5.9)))*(1.-smallness*.8);
+        vec2 d=(p-a)/max(.001,size);float ds=length(d);
+        if(ds<1.){float hi=1.-soft(.0,.28,length(d-vec2(.26,.39)));c=mix(c,c*.68+.34*hi,(1.-soft(.57,1.,ds))*.74);}
+      }
+      float alpha=(1.-soft(1.-aa,1.+aa,r))*(.995-softness*.20);
+      gl_FragColor=vec4(c,alpha);
+    }`;
+
+  function makeGL(canvas) {
+    const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'low-power'});
+    if(!gl) return null;
+    function shader(type,src){
+      const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    const vs=shader(gl.VERTEX_SHADER,vertex),fs=shader(gl.FRAGMENT_SHADER,fragment);
+    const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    gl.useProgram(program);
+    const a=gl.getAttribLocation(program,'corner');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    const u={};for(const name of ['viewport','ball','clock','seed','softness','smallness','angle','hue','pixelRadius'])u[name]=gl.getUniformLocation(program,name);
+    gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    return { draw(list,w,h,t,yaw) {
+      gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(u.viewport,w,h);gl.uniform1f(u.clock,t);gl.uniform1f(u.angle,yaw);
+      for(const b of list) {
+        gl.uniform4f(u.ball,b.x,b.y,b.size,b.size*(1+.014*Math.sin(t*.33+b.index)));
+        gl.uniform1f(u.seed,1.7+b.index*3.47);gl.uniform1f(u.hue,b.color);gl.uniform1f(u.pixelRadius,b.size);
+        gl.uniform1f(u.softness,b.soft);gl.uniform1f(u.smallness,b.pale);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      }
+    }, destroy(){gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);} };
+  }
+  function make2D(canvas) {
+    const ctx=canvas.getContext('2d'), palette=[
+      ['#3c8b47','#29c456','#a8bdab'],['#76a332','#a6e336','#becbad'],['#bf8c3a','#f3d13b','#cebaab']
+    ];
+    const sprites=bodies.map((body,i)=>{
+      const s=document.createElement('canvas');s.width=s.height=256;const g=s.getContext('2d');
+      g.translate(128,128);g.scale(124,124);g.beginPath();g.arc(0,0,1,0,2*Math.PI);g.clip();
+      const c=palette[body[4]],grad=g.createRadialGradient(-.22,-.32,0,0,0,1);
+      grad.addColorStop(0,c[1]);grad.addColorStop(.79,c[0]);grad.addColorStop(.94,c[0]);grad.addColorStop(1,c[2]);
+      g.fillStyle=grad;g.fillRect(-1,-1,2,2);
+      g.fillStyle=c[1];g.globalAlpha=.78;g.beginPath();g.moveTo(-1,-.13);
+      g.quadraticCurveTo(-.4,-.23,.37,-.18);g.quadraticCurveTo(.42,.18,.32,.59);
+      g.quadraticCurveTo(-.4,.70,-.93,.44);g.closePath();g.fill();
+      g.globalAlpha=.35;g.fillStyle=c[0];g.beginPath();g.ellipse(-.05,-.30,.91,.13,-.02,0,2*Math.PI);g.fill();
+      if(i%2){g.globalAlpha=.7;g.beginPath();g.arc(-.22,.09,.016,0,2*Math.PI);g.fill();}
+      return s;
+    });
+    return {draw(list,w,h){ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
+      for(const b of list){ctx.globalAlpha=1-b.soft*.2;const size=b.size*256/124;
+        ctx.drawImage(sprites[b.index],b.x-size/2,b.y-size/2,size,size);}
+      ctx.globalAlpha=1;},destroy(){}};
+  }
+  window.mountGlass=function({canvas,labels=[],onReady}) {
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let renderer=makeGL(canvas)||make2D(canvas);
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;';
+    canvas.after(svg);
+    function shape(tag,attrs){const el=document.createElementNS(ns,tag);for(const k in attrs)el.setAttribute(k,attrs[k]);svg.append(el);return el;}
+    const guides=anchors.map(()=>[shape('line',{stroke:'white','stroke-opacity':'.37','stroke-width':'1'}),shape('line',{stroke:'white','stroke-opacity':'.37','stroke-width':'1'})]);
+    const link=shape('polyline',{stroke:'white','stroke-width':'1',fill:'none'});
+    let w=1,h=1,dpr=1,t=0,last=0,frame=0,mode='manual',yaw=-1.62,spin=0,drag=null,headX=0,headY=0,lookX=0,lookY=0,ready=false;
+    let projected=[],active=true,hover=null;
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    function resize(){const rect=canvas.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);
+      dpr=Math.min(window.devicePixelRatio||1,1.75);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+    let stageInView=true;
+    const observer=new IntersectionObserver(([entry])=>{stageInView=entry.isIntersecting;if(stageInView&&!frame&&active)frame=requestAnimationFrame(render);});observer.observe(canvas);
+    const ro=new ResizeObserver(resize);ro.observe(canvas);resize();
+    function render(now){
+      if(!active)return;
+      if(!stageInView){frame=0;last=0;return;}
+      const dt=last?Math.min((now-last)*.001,.055):0;last=now;
+      if(!reduced)t+=dt;
+      if(!drag){yaw+=spin*dt;spin*=Math.exp(-dt*4.8);if(mode==='manual'&&!reduced)yaw-=dt*.165;}
+      const follow=1-Math.exp(-8*dt);lookX+=(headX-lookX)*follow;lookY+=(headY-lookY)*follow;
+      const angle=yaw+(mode==='pov'?lookX*.35:0), tilt=.011+(mode==='pov'?lookY*.3:0);
+      const si=Math.sin(angle),co=Math.cos(angle),st=Math.sin(tilt),ct=Math.cos(tilt);
+      const mobile=w<=640; let scale=mobile?Math.min(w*.25,h*.14):Math.min(w*.09,h*.145);
+      let middle=h*.5;
+      if(mobile){const header=document.querySelector('header'),cards=document.querySelector('[aria-label*="page 1"],[data-mobile-cards],.mobile-cards,.mobile-info');
+        if(header&&cards){const top=header.getBoundingClientRect().bottom,bottom=cards.getBoundingClientRect().top;if(bottom>top+56){middle=(bottom+top)*.5-canvas.getBoundingClientRect().top;scale=Math.min(scale,(bottom-top)*.188);}}}
+      function project(x,y,z){x-=.2;y+=.25;z-=.325;
+        const dx=co*x-si*z, depth=si*x+co*z,dy=ct*y-st*depth, dz=ct*depth+st*y, distance=9.4-dz;
+        const s=scale*9.4/distance;return {x:w*.5+s*dx,y:middle-s*dy,depth:distance,s};}
+      const cloud=bodies.map(([x,y,z,r,color],i)=>{
+        const seed=i*2.1,travel=reduced?0:.115;
+        x+=travel*Math.sin(.31*t+seed);y+=travel*Math.sin(.27*t+1.7*seed);z+=travel*Math.sin(.23*t+.6*seed);
+        r*=1+(reduced?0:.06)*Math.sin(.4*t+seed*1.3);
+        return {x,y,z,r,color};
+      });
+      projected=cloud.map((b,index)=>{const p=project(b.x,b.y,b.z);return {...p,index,color:b.color,size:p.s*b.r,
+        pale:clamp((.95-b.r)*1.56,0,1),soft:clamp((p.depth-8.6)*.38,0,1)};}).sort((a,b)=>b.depth-a.depth);
+      renderer.draw(projected,w,h,t,angle);
+      const points=anchors.map(({index,dir},i)=>{const b=cloud[index],p=project(b.x+dir[0]*b.r,b.y+dir[1]*b.r,b.z+dir[2]*b.r);return {...p,i};});
+      const display=[],side=w>1440?176:141;
+      if(!mobile){
+        points.sort((a,b)=>Math.abs(a.depth-7.8)-Math.abs(b.depth-7.8));
+        for(const p of points){if(Math.abs(p.depth-7.8)>1.425)continue;if(!display.some(v=>Math.abs(v.x-p.x)<side+8&&Math.abs(v.y-p.y)<side+8))display.push(p);}
+      }
+      anchors.forEach((_,i)=>{const p=display.find(v=>v.i===i),el=labels[i],g=guides[i];
+        if(el){el.style.visibility=p?'visible':'hidden';if(p)el.style.transform='translate3d('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px,0) translate(-50%,-50%)';}
+        g.forEach(l=>l.style.display=p?'':'none');if(!p)return;
+        g[0].setAttribute('x1',p.x);g[0].setAttribute('x2',p.x);g[0].setAttribute('y1',0);g[0].setAttribute('y2',h);
+        g[1].setAttribute('x1',0);g[1].setAttribute('x2',w);g[1].setAttribute('y1',p.y);g[1].setAttribute('y2',p.y);
+      });
+      link.setAttribute('points',display.sort((a,b)=>a.x-b.x).map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '));
+      if(hover)canvas.toggleAttribute('data-hover-glass',hitTest(hover.x,hover.y));
+      if(!ready){ready=true;if(onReady)onReady();}
+      frame=requestAnimationFrame(render);
+    }
+    function hitTest(clientX,clientY){const r=canvas.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top;
+      return projected.some(b=>Math.hypot(x-b.x,y-b.y)<=b.size);}
+    function down(e){if(mode!=='manual'||(e.button!==0&&e.pointerType!=='touch'))return;spin=0;drag={id:e.pointerId,x:e.clientX,time:e.timeStamp};
+      canvas.setPointerCapture?.(e.pointerId);canvas.dataset.dragging='true';}
+    function move(e){hover={x:e.clientX,y:e.clientY};canvas.dataset.hit=String(hitTest(e.clientX,e.clientY));
+      if(!drag||drag.id!==e.pointerId)return;
+      const turn=-(e.clientX-drag.x)*3.77/h; yaw+=turn;
+      spin=clamp(.55*spin+.45*turn/Math.max(.008,(e.timeStamp-drag.time)*.001),-6,6);drag.x=e.clientX;drag.time=e.timeStamp;}
+    function up(e){if(!drag||e.pointerId!==drag.id)return;if(e.timeStamp-drag.time>100)spin=0;drag=null;delete canvas.dataset.dragging;}
+    function leave(){hover=null;delete canvas.dataset.hit;canvas.removeAttribute('data-hover-glass');}
+    canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);
+    canvas.addEventListener('pointercancel',up);canvas.addEventListener('lostpointercapture',up);canvas.addEventListener('pointerleave',leave);
+    frame=requestAnimationFrame(render);
+    return {setMode(next){mode=next==='pov'?'pov':'manual';headX=headY=0;spin=0;drag=null;delete canvas.dataset.dragging;},
+      setViewpoint(x,y){headX=clamp(x,-1,1);headY=clamp(y,-1,1);},rotateBy(radians){if(Number.isFinite(radians))yaw+=radians;},
+      hitTest,destroy(){active=false;cancelAnimationFrame(frame);ro.disconnect();observer.disconnect();svg.remove();renderer.destroy();
+        for(const [name,fn] of [['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up],['pointerleave',leave],['lostpointercapture',up]])canvas.removeEventListener(name,fn);}};
+  };
+})();
+
+</script><script>
+const canvas=document.querySelector('#glass');
+const labels=[...document.querySelectorAll('.tag')];
+const splash=document.querySelector('.splash');
+function reveal(){splash.classList.add('done');setTimeout(()=>splash.remove(),500)}
+const glass=window.mountGlass({canvas,labels,onReady:reveal});
+setTimeout(reveal,1000);
+const modePanel=document.querySelector('.mode');
+const hint=document.querySelector('.hint');
+for(const button of modePanel.querySelectorAll('[data-mode]')){
+  button.addEventListener('click',()=>{
+    const mode=button.dataset.mode;
+    glass.setMode(mode);
+    if(mode==='manual')stopCamera();
+    modePanel.classList.toggle('pov',mode==='pov');
+    modePanel.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    hint.classList.remove('on');
+  });
+}
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  hint.classList.toggle('on',!modePanel.classList.contains('pov') && !e.buttons && canvas.dataset.hit==='true');
+  hint.style.left=e.clientX+'px';hint.style.top=e.clientY+'px';
+  modePanel.style.setProperty('--eye-x',((e.clientX/innerWidth-.5)*13)+'px');
+  modePanel.style.setProperty('--eye-y',((e.clientY/innerHeight-.5)*12)+'px');
+});
+for(const type of ['pointerdown','pointerleave'])canvas.addEventListener(type,()=>hint.classList.remove('on'));
+const pages=document.querySelector('.pages'),dots=[...document.querySelectorAll('.dots button')];
+dots.forEach((b,i)=>b.onclick=()=>pages.scrollTo({left:i*pages.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'}));
+pages.addEventListener('scroll',()=>dots.forEach((b,i)=>b.setAttribute('aria-current',String(i===Math.round(pages.scrollLeft/pages.clientWidth)))),{passive:true});
+// POV tracking is opt-in. Capture, inference and gesture smoothing stay in this tab.
+const camButton=document.getElementById('enable-camera');
+const camStatus=document.getElementById('cam-status');
+let capture=null;
+function stopCamera(){
+  if(capture){
+    const s=capture;
+    capture=null;
+    cancelAnimationFrame(s.frame);
+    s.stream?.getTracks().forEach(t=>t.stop());
+    s.video.pause();
+    s.video.srcObject=null;
+    s.face?.close();s.hand?.close();
+  }
+  camButton.disabled=false;camButton.textContent='启用摄像头';camStatus.textContent='';
+}
+async function startCamera(){
+  if(capture){stopCamera();return}
+  const s={video:document.createElement('video'),frame:0};
+  capture=s;s.video.muted=true;s.video.playsInline=true;
+  camButton.disabled=true;camStatus.textContent='等待摄像头授权…';
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Error('unsupported');
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});
+    if(s!==capture){stream.getTracks().forEach(t=>t.stop());return}
+    s.stream=stream;s.video.srcObject=stream;await s.video.play();
+    if(s!==capture)return;
+    camStatus.textContent='准备动作追踪…';
+    const local=new URL('vision/',document.baseURI);
+    const base=local.href;
+    const model=kind=>new URL(kind+'.task',local).href;
+    const {FilesetResolver,FaceLandmarker,HandLandmarker}=await import(base+'vision_bundle.mjs');
+    const files=await FilesetResolver.forVisionTasks(base+'wasm');
+    if(s!==capture)return;
+    const options=kind=>({runningMode:'VIDEO',baseOptions:{modelAssetPath:model(kind),delegate:'CPU'}});
+    const face=await FaceLandmarker.createFromOptions(files,{...options('face'),numFaces:1});
+    if(s!==capture){face.close();return} s.face=face;
+    const hand=await HandLandmarker.createFromOptions(files,{...options('hand'),numHands:1});
+    if(s!==capture){hand.close();return} s.hand=hand;
+    let last=0,videoTime=-1,handTurn=false,previous=null,pinching=false;
+    camButton.disabled=false;camButton.textContent='关闭摄像头';
+    camStatus.textContent='移动头部改变视角，捏合拖动旋转。';
+    function tick(now){
+      if(capture!==s)return;
+      try{
+        if(now-last>=60 && s.video.readyState>=2 && s.video.currentTime!==videoTime){
+          last=now;videoTime=s.video.currentTime;
+          if(handTurn){
+            const pts=hand.detectForVideo(s.video,now).landmarks[0];
+            if(pts){
+              const distance=(a,b)=>Math.hypot(pts[a].x-pts[b].x,pts[a].y-pts[b].y);
+              pinching=distance(4,8)<distance(0,9)*(pinching?.42:.32);
+              const x=(pts[8].x+pts[4].x)/2;
+              if(pinching && previous!==null)glass.rotateBy((previous-x)*5.5);
+              previous=pinching?x:null;
+            }else{pinching=false;previous=null}
+          }else{
+            const nose=face.detectForVideo(s.video,now).faceLandmarks[0]?.[1];
+            if(nose)glass.setViewpoint(Math.max(-1,Math.min(1,(.5-nose.x)*3)),Math.max(-1,Math.min(1,(nose.y-.5)*3)));
+          }
+          handTurn=!handTurn;
+        }
+        s.frame=requestAnimationFrame(tick);
+      }catch{stopCamera();camStatus.textContent='追踪已停止，可移动指针改变视角。'}
+    }
+    stream.getVideoTracks()[0].addEventListener('ended',()=>{if(capture===s)stopCamera()},{once:true});
+    s.frame=requestAnimationFrame(tick);
+  }catch(error){
+    if(capture!==s)return;
+    stopCamera();
+    camStatus.textContent=error.name==='NotAllowedError'?'未启用摄像头，可移动指针改变视角。':'摄像头暂不可用，可移动指针改变视角。';
+  }
+}
+camButton.addEventListener('click',startCamera);
+window.addEventListener('pagehide',stopCamera);
+document.addEventListener('visibilitychange',()=>{if(document.hidden && capture)stopCamera()});
+canvas.addEventListener('pointermove',event=>{
+  if(!capture && modePanel.classList.contains('pov')){
+    const b=canvas.getBoundingClientRect();
+    glass.setViewpoint((event.clientX-b.left)/b.width*2-1,(event.clientY-b.top)/b.height*2-1);
+  }
+});
+canvas.addEventListener('keydown',event=>{
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+    event.preventDefault();
+    glass.rotateBy(event.key==='ArrowLeft'?-.14:.14);
+  }
+});
+
+</script><script>(() => {
+  const notebook = document.querySelector('.notebook');
+  if (!notebook) return;
+  const nav = notebook.querySelector('.reader-nav');
+  const details = nav?.querySelector('details');
+  const narrow = window.matchMedia('(max-width: 850px)');
+  if (details) {
+    const adjustDirectory = () => { details.open = !narrow.matches; };
+    adjustDirectory();
+    narrow.addEventListener('change', adjustDirectory);
+    const sectionLinks = [...nav.querySelectorAll('ol a[href^="#"]')].map(link => ({
+      link,
+      chapter: document.getElementById(link.hash.slice(1))
+    })).filter(item => item.chapter);
+    nav.addEventListener('click', event => {
+      if (narrow.matches && event.target.closest('ol a')) details.open = false;
+    });
+    let frame = 0;
+    let active = null;
+    const markSection = () => {
+      frame = 0;
+      const top = window.innerHeight * .27;
+      let current = sectionLinks[0];
+      for (const item of sectionLinks) {
+        if (item.chapter.getBoundingClientRect().top > top) break;
+        current = item;
+      }
+      if (active === current) return;
+      active?.link.removeAttribute('aria-current');
+      current?.link.setAttribute('aria-current', 'location');
+      active = current;
+    };
+    const scheduleMark = () => {
+      if (!frame) frame = requestAnimationFrame(markSection);
+    };
+    document.addEventListener('scroll', scheduleMark, { passive: true });
+    window.addEventListener('resize', scheduleMark);
+    window.addEventListener('load', scheduleMark, { once: true });
+    markSection();
+  }
+
+  function copyWithSelection(value) {
+    const field = document.createElement('textarea');
+    const focused = document.activeElement;
+    field.value = value;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';
+    notebook.append(field);
+    field.focus({ preventScroll: true });
+    field.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); }
+    finally {
+      field.remove();
+      focused?.focus({ preventScroll: true });
+    }
+    if (!copied) throw new Error('copy');
+  }
+  const copyStates = new WeakMap();
+  async function copyPrompt(button) {
+    const pre = button.closest('.prompt-block')?.querySelector('pre');
+    if (!pre) return;
+    const value = pre.textContent;
+    const state = copyStates.get(button) || { label: button.textContent };
+    clearTimeout(state.timer);
+    copyStates.set(button, state);
+    try {
+      try { await navigator.clipboard.writeText(value); }
+      catch { copyWithSelection(value); }
+      button.textContent = '已复制';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = '已选中，请手动复制';
+    }
+    button.setAttribute('aria-live', 'polite');
+    state.timer = setTimeout(() => { button.textContent = state.label; }, 2200);
+  }
+  notebook.addEventListener('click', event => {
+    const copy = event.target.closest('[data-copy]');
+    if (copy) copyPrompt(copy);
+  });
+
+  const viewer = document.getElementById('image-viewer');
+  if (!viewer) return;
+  const close = viewer.querySelector('.close-zoom');
+  const image = viewer.querySelector('img');
+  const caption = viewer.querySelector('p');
+  if (!close || !image || !caption) return;
+  viewer.setAttribute('aria-label', '查看课堂配图');
+  const bar = document.createElement('div');
+  bar.className = 'zoom-actions';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  const canvas = document.createElement('div');
+  canvas.className = 'zoom-canvas';
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'region');
+  canvas.setAttribute('aria-label', '图片浏览区');
+  close.before(bar);
+  bar.append(toggle, close);
+  image.before(canvas);
+  canvas.append(image);
+  let opener = null;
+
+  function setSize(original, tapped) {
+    let anchor;
+    if (original && tapped && image.naturalWidth) {
+      const box = canvas.getBoundingClientRect();
+      const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
+      const width = image.naturalWidth * scale;
+      const height = image.naturalHeight * scale;
+      anchor = {
+        x: (tapped.clientX - box.left - (box.width - width) / 2) / scale,
+        y: (tapped.clientY - box.top - (box.height - height) / 2) / scale
+      };
+    }
+    viewer.classList.toggle('full-size', original);
+    toggle.textContent = original ? '适应屏幕' : '查看原尺寸';
+    if (anchor) {
+      canvas.scrollLeft = anchor.x - canvas.clientWidth / 2;
+      canvas.scrollTop = anchor.y - canvas.clientHeight / 2;
+    } else {
+      canvas.scrollLeft = 0;
+      canvas.scrollTop = 0;
+    }
+  }
+  notebook.addEventListener('click', event => {
+    const button = event.target.closest('[data-zoom]');
+    const preview = button?.querySelector('img');
+    if (!preview) return;
+    opener = button;
+    image.src = button.dataset.full || preview.dataset.full || preview.currentSrc || preview.src;
+    image.alt = preview.alt;
+    caption.textContent = button.closest('figure')?.querySelector('figcaption')?.textContent || preview.alt;
+    setSize(false);
+    viewer.showModal();
+    close.focus({ preventScroll: true });
+  });
+  toggle.addEventListener('click', () => setSize(!viewer.classList.contains('full-size')));
+  image.addEventListener('click', event => setSize(!viewer.classList.contains('full-size'), event));
+  close.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', event => {
+    if (event.target !== viewer) return;
+    const box = viewer.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
+    image.removeAttribute('src');
+    opener?.focus({ preventScroll: true });
+  });
+})();
+</script></body></html>
